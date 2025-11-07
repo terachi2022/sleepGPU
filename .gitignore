@@ -1,0 +1,16 @@
+# Logs directory
+logs/
+
+# UV virtual environment
+.venv/
+.python-version
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
