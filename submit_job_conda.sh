@@ -12,6 +12,9 @@
 # Create logs directory if it doesn't exist
 mkdir -p logs
 
+# Source bashrc to initialize conda
+source ~/.bashrc
+
 # Set CUDA environment variables (update path if different)
 CUDA_PATH="/usr/local/cuda-12.4"
 export CUDA_HOME="$CUDA_PATH"
@@ -24,9 +27,12 @@ echo "  CUDA_HOME=$CUDA_HOME"
 echo "  LD_LIBRARY_PATH includes: $CUDA_PATH/lib64"
 echo ""
 
-# Initialize conda for bash shell
-eval "$(conda shell.bash hook)"
-
-# Activate conda environment and run the GPU sleep script
+# Activate conda environment
 conda activate sleepGPU
+
+echo "Conda environment activated: $CONDA_DEFAULT_ENV"
+echo "Python: $(which python)"
+echo ""
+
+# Run the GPU sleep script
 python gpu_sleep.py
