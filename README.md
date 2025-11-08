@@ -16,12 +16,14 @@ GPUリソースを指定時間（デフォルト180秒）確保するシンプ�
 - Python 3.12以上
 - NVIDIA GPU（CUDA対応）
 - CUDA 12.x
-- `uv`（Pythonパッケージマネージャー）
+- `uv`または`conda`（Pythonパッケージマネージャー）
 - Grid Engine（qsub経由で実行する場合のみ）
 
 ## セットアップ
 
-### 1. uvのインストール
+### オプションA: UV環境（推奨）
+
+#### 1. uvのインストール
 
 まず、Pythonパッケージマネージャー`uv`をインストールします：
 
@@ -38,7 +40,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 詳細は[uvの公式ドキュメント](https://docs.astral.sh/uv/getting-started/installation/)を参照してください。
 
-### 2. 仮想環境のセットアップ
+#### 2. 仮想環境のセットアップ
 
 セットアップスクリプトを実行して、UV仮想環境と依存パッケージをインストールします：
 
@@ -51,7 +53,59 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 - CuPy（CUDA 12.x用）をインストール
 - CUDA利用可能性を検証
 
-### 3. Grid Engineのインストール（オプション）
+### オプションB: Conda環境
+
+#### 1. Condaのインストール
+
+Miniconda または Anaconda がインストールされていることを確認してください：
+
+```bash
+# Condaがインストールされているか確認
+conda --version
+```
+
+インストールされていない場合は、[Miniconda公式サイト](https://docs.conda.io/en/latest/miniconda.html)からインストールしてください。
+
+#### 2. Conda環境のセットアップ
+
+**方法1: セットアップスクリプトを使用（推奨）**
+
+```bash
+./setup_conda.sh
+```
+
+このスクリプトは以下を実行します：
+- `sleepGPU`という名前のConda環境を作成（Python 3.12）
+- CuPy（CUDA 12.x用）をインストール
+- CUDA利用可能性を検証
+
+**方法2: environment.ymlを使用**
+
+```bash
+# environment.ymlから環境を作成
+conda env create -f environment.yml
+
+# 環境をアクティベート
+conda activate sleepGPU
+
+# CUDAの動作確認
+python -c "import cupy; print('CuPy version:', cupy.__version__)"
+```
+
+**方法3: 手動セットアップ**
+
+```bash
+# Conda環境を作成
+conda create -n sleepGPU python=3.12 -y
+
+# 環境をアクティベート
+conda activate sleepGPU
+
+# CuPyをインストール
+pip install cupy-cuda12x
+```
+
+### Grid Engineのインストール（オプション）
 
 qsub経由でジョブを投入する場合は、Grid Engineをインストールします：
 
@@ -67,9 +121,24 @@ sudo ./install_gridengine.sh
 
 最もシンプルな実行方法です：
 
+**UV環境の場合:**
+
 ```bash
 # UV環境をアクティベート
 source .venv/bin/activate
+
+# スクリプトを実行（デフォルト: 180秒、1GB）
+python gpu_sleep.py
+
+# 実行時間とメモリサイズをカスタマイズ
+python gpu_sleep.py --duration 300 --memory-size 2048
+```
+
+**Conda環境の場合:**
+
+```bash
+# Conda環境をアクティベート
+conda activate sleepGPU
 
 # スクリプトを実行（デフォルト: 180秒、1GB）
 python gpu_sleep.py
@@ -86,9 +155,25 @@ python gpu_sleep.py --duration 300 --memory-size 2048
 
 Grid Engineがインストールされている場合：
 
+**UV環境の場合:**
+
 ```bash
 # ジョブを投入
 qsub submit_job.sh
+
+# ジョブステータスを確認
+qstat
+
+# ログファイルを確認
+cat logs/sleepGPU.<JOB_ID>.out
+cat logs/sleepGPU.<JOB_ID>.err
+```
+
+**Conda環境の場合:**
+
+```bash
+# ジョブを投入（Conda用スクリプト）
+qsub submit_job_conda.sh
 
 # ジョブステータスを確認
 qstat
@@ -141,9 +226,13 @@ watch -n 1 nvidia-smi
 ```
 .
 ├── gpu_sleep.py           # メインスクリプト
-├── submit_job.sh          # qsubジョブ投入スクリプト
+├── submit_job.sh          # qsubジョブ投入スクリプト（UV環境用）
+├── submit_job_conda.sh    # qsubジョブ投入スクリプト（Conda環境用）
 ├── setup.sh               # UV環境セットアップスクリプト
+├── setup_conda.sh         # Conda環境セットアップスクリプト
+├── environment.yml        # Conda環境定義ファイル
 ├── install_gridengine.sh  # Grid Engineインストールスクリプト
+├── verify_qsub.sh         # qsub実行検証スクリプト
 ├── logs/                  # ログ出力ディレクトリ
 ├── .venv/                 # UV仮想環境（setup.sh実行後に作成）
 └── README.md              # このファイル
@@ -195,7 +284,13 @@ watch -n 1 nvidia-smi
 
 **解決方法**:
 ```bash
+# UV環境の場合
 ./setup.sh
+
+# Conda環境の場合
+./setup_conda.sh
+# または
+conda env create -f environment.yml
 ```
 
 ### qsub command not found
@@ -211,7 +306,12 @@ watch -n 1 nvidia-smi
    ```
 2. または、直接実行を使用：
    ```bash
+   # UV環境の場合
    source .venv/bin/activate
+   python gpu_sleep.py
+   
+   # Conda環境の場合
+   conda activate sleepGPU
    python gpu_sleep.py
    ```
 
@@ -283,12 +383,25 @@ qsub実行の動作確認を自動化するスクリプトが用意されてい�
 
 #### 1. セットアップの確認
 
+**UV環境の場合:**
+
 ```bash
 # UV環境が作成されているか確認
 ls -ld sleepGPU
 
 # CuPyがインストールされているか確認
 uv run --env sleepGPU python -c "import cupy; print('CuPy version:', cupy.__version__)"
+```
+
+**Conda環境の場合:**
+
+```bash
+# Conda環境が作成されているか確認
+conda env list | grep sleepGPU
+
+# 環境をアクティベートしてCuPyを確認
+conda activate sleepGPU
+python -c "import cupy; print('CuPy version:', cupy.__version__)"
 ```
 
 #### 2. 直接実行のテスト
