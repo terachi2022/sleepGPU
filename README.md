@@ -240,6 +240,55 @@ watch -n 1 nvidia-smi
 
 ## トラブルシューティング
 
+### CUDA initialization error (cudaErrorInitializationError)
+
+**症状**: `CUDA is not available : cudaErrorInitializationError: initialization error`
+
+**原因**: CUDA環境変数が正しく設定されていない、またはCUDAライブラリが見つからない
+
+**解決方法**:
+
+1. **診断スクリプトを実行**:
+   ```bash
+   ./diagnose_cuda.sh
+   ```
+   このスクリプトがCUDAの問題を特定します。
+
+2. **CUDA環境変数を設定**（CUDA 12.4の場合）:
+   ```bash
+   # 一時的に設定
+   source setup_cuda_env.sh
+   
+   # または手動で設定
+   export CUDA_HOME=/usr/local/cuda-12.4
+   export LD_LIBRARY_PATH=/usr/local/cuda-12.4/lib64:$LD_LIBRARY_PATH
+   export PATH=/usr/local/cuda-12.4/bin:$PATH
+   ```
+
+3. **永続的に設定**（~/.bashrcに追加）:
+   ```bash
+   echo 'source /path/to/setup_cuda_env.sh' >> ~/.bashrc
+   source ~/.bashrc
+   ```
+
+4. **Conda環境の場合**:
+   ```bash
+   # CUDA環境変数を自動設定するセットアップを使用
+   ./setup_conda_with_cuda.sh
+   
+   # 環境をアクティベート（CUDA環境変数が自動設定される）
+   conda activate sleepGPU
+   ```
+
+5. **NVIDIAドライバーの確認**:
+   ```bash
+   nvidia-smi
+   ```
+   エラーが出る場合は、ドライバーを再読み込み：
+   ```bash
+   sudo modprobe nvidia
+   ```
+
 ### CUDA is not available
 
 **症状**: `CUDA is not available. Please check your CUDA installation.`

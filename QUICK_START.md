@@ -20,12 +20,17 @@ python gpu_sleep.py
 ```bash
 # 1. Setup Conda environment
 ./setup_conda.sh
+# OR with CUDA 12.4 auto-configuration:
+./setup_conda_with_cuda.sh
 # OR: conda env create -f environment.yml
 
 # 2. Activate environment
 conda activate sleepGPU
 
-# 3. Run script
+# 3. If CUDA initialization error occurs, set environment variables:
+source setup_cuda_env.sh
+
+# 4. Run script
 python gpu_sleep.py
 ```
 

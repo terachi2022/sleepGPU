@@ -12,6 +12,18 @@
 # Create logs directory if it doesn't exist
 mkdir -p logs
 
+# Set CUDA environment variables (update path if different)
+CUDA_PATH="/usr/local/cuda-12.4"
+export CUDA_HOME="$CUDA_PATH"
+export CUDA_PATH="$CUDA_PATH"
+export PATH="$CUDA_PATH/bin:$PATH"
+export LD_LIBRARY_PATH="$CUDA_PATH/lib64:$LD_LIBRARY_PATH"
+
+echo "CUDA environment variables set:"
+echo "  CUDA_HOME=$CUDA_HOME"
+echo "  LD_LIBRARY_PATH includes: $CUDA_PATH/lib64"
+echo ""
+
 # Initialize conda for bash shell
 eval "$(conda shell.bash hook)"
 
